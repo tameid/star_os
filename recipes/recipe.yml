@@ -6,8 +6,8 @@ name: star_os
 description: This is my personal OS image.
 
 # the base image to build on top of (FROM) and the version tag to use
-base-image: ghcr.io/ublue-os/bazzite-nvidia:stable
-image-version: latest # You can pin to a specific version of Fedora as well
+base-image: ghcr.io/ublue-os/bazzite-nvidia
+image-version: stable
 
 # module configuration, executed in order
 # you can include multiple instances of the same module
@@ -28,10 +28,15 @@ modules:
         - starship
     remove:
       packages:
-        # example: removing firefox (in favor of the flatpak)
-        # "firefox" is the main package, "firefox-langpacks" is a dependency
-        - firefox
-        - firefox-langpacks # also remove firefox dependency (not required for all packages, this is a special case)
+        # Optional Android, VPN, web app and remote administration tools.
+        - waydroid
+        - tailscale
+        - webapp-manager
+        - cockpit-files
+        - cockpit-networkmanager
+        - cockpit-podman
+        - cockpit-storaged
+        - cockpit-system
 
   - type: default-flatpaks
     configurations:
