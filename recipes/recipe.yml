@@ -20,12 +20,10 @@ modules:
   - type: dnf
     repos:
       copr:
-        - atim/starship
         - imput/helium
     install:
       packages:
         - micro
-        - starship
     remove:
       packages:
         # Optional Android, VPN, web app and remote administration tools.
@@ -37,13 +35,34 @@ modules:
         - cockpit-podman
         - cockpit-storaged
         - cockpit-system
+        - lutris
+        - terra-mangohud.x86_64
+        - terra-mangohud.i686
+        - gnome-disk-utility
 
-  - type: default-flatpaks
-    configurations:
-      - notify: true # Send notification after install/uninstall is finished (true/false)
-        scope: system
-        # If no repo information is specified, Flathub will be used by default
-        install: # system flatpaks we want all users to have and not remove
-      - scope: user # Also add Flathub user repo, but no user packages
+  - type: script
+    snippets:
+      - |
+        flatpak_list=/usr/share/ublue-os/bazzite/flatpak/install
+        if [[ -f "$flatpak_list" ]]; then
+          sed -i -e '/^org\.mozilla\.firefox$/d' \
+            -e '/^org\.freedesktop\.Platform\.VulkanLayer\.MangoHud\(\/\/.*\)\?$/d' \
+            "$flatpak_list"
+        fi
+
+        brewfile=/usr/share/ublue-os/homebrew/bazzite-cli.Brewfile
+        if [[ -f "$brewfile" ]]; then
+          sed -i '/^brew "starship"$/d' "$brewfile"
+        fi
+
+  - type: default-flatpaks@v1
+    notify: true
+    system:
+      remove:
+        - org.mozilla.firefox
+    user:
+      repo-name: flathub
+      remove:
+        - org.mozilla.firefox
 
   - type: signing # this sets up the proper policy & signing files for signed images to work fully
