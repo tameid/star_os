@@ -6,8 +6,8 @@ name: star_os
 description: This is my personal OS image.
 
 # the base image to build on top of (FROM) and the version tag to use
-base-image: ghcr.io/ublue-os/bazzite-nvidia:stable
-image-version: latest # You can pin to a specific version of Fedora as well
+base-image: ghcr.io/ublue-os/bazzite-nvidia
+image-version: stable
 
 # module configuration, executed in order
 # you can include multiple instances of the same module
@@ -20,25 +20,49 @@ modules:
   - type: dnf
     repos:
       copr:
-        - atim/starship
         - imput/helium
     install:
       packages:
         - micro
-        - starship
     remove:
       packages:
-        # example: removing firefox (in favor of the flatpak)
-        # "firefox" is the main package, "firefox-langpacks" is a dependency
-        - firefox
-        - firefox-langpacks # also remove firefox dependency (not required for all packages, this is a special case)
+        # Optional Android, VPN, web app and remote administration tools.
+        - waydroid
+        - tailscale
+        - webapp-manager
+        - cockpit-files
+        - cockpit-networkmanager
+        - cockpit-podman
+        - cockpit-storaged
+        - cockpit-system
+        - lutris
+        - terra-mangohud.x86_64
+        - terra-mangohud.i686
+        - gnome-disk-utility
 
-  - type: default-flatpaks
-    configurations:
-      - notify: true # Send notification after install/uninstall is finished (true/false)
-        scope: system
-        # If no repo information is specified, Flathub will be used by default
-        install: # system flatpaks we want all users to have and not remove
-      - scope: user # Also add Flathub user repo, but no user packages
+  - type: script
+    snippets:
+      - |
+        flatpak_list=/usr/share/ublue-os/bazzite/flatpak/install
+        if [[ -f "$flatpak_list" ]]; then
+          sed -i -e '/^org\.mozilla\.firefox$/d' \
+            -e '/^org\.freedesktop\.Platform\.VulkanLayer\.MangoHud\(\/\/.*\)\?$/d' \
+            "$flatpak_list"
+        fi
+
+        brewfile=/usr/share/ublue-os/homebrew/bazzite-cli.Brewfile
+        if [[ -f "$brewfile" ]]; then
+          sed -i '/^brew "starship"$/d' "$brewfile"
+        fi
+
+  - type: default-flatpaks@v1
+    notify: true
+    system:
+      remove:
+        - org.mozilla.firefox
+    user:
+      repo-name: flathub
+      remove:
+        - org.mozilla.firefox
 
   - type: signing # this sets up the proper policy & signing files for signed images to work fully
