@@ -1,43 +1,26 @@
-# star_os &nbsp; [![bluebuild build badge](https://github.com/tameid/star_os/actions/workflows/build.yml/badge.svg)](https://github.com/tameid/star_os/actions/workflows/build.yml)
+# Star OS
 
-See the [BlueBuild docs](https://blue-build.org/how-to/setup/) for quick setup instructions for setting up your own repository based on this template.
+Fedora Kinoite 44 (KDE Plasma, x86-64) with the signed kernel and NVIDIA
+580-series stack from [BlueBuild's Kinoite base](https://github.com/blue-build/base-images#nvidia).
+No Bazzite, Homebrew, COPR additions or preinstalled Flatpak apps from this
+recipe. The build removes optional desktop apps, extra utilities and the
+NVIDIA container toolkit where present, preserving boot, updates, Plasma,
+network, audio, Mesa, firmware and the NVIDIA desktop drivers.
 
-After setup, it is recommended you update this README to describe your custom image.
+## Verify before installing
 
-## Installation
-
-> [!WARNING]  
-> [This is an experimental feature](https://www.fedoraproject.org/wiki/Changes/OstreeNativeContainerStable), try at your own discretion.
-
-To rebase an existing atomic Fedora installation to the latest build:
-
-- First rebase to the unsigned image, to get the proper signing keys and policies installed:
-  ```
-  bootc switch ghcr.io/tameid/star_os:latest
-  ```
-- Reboot to complete the rebase:
-  ```
-  systemctl reboot
-  ```
-- Then rebase to the signed image, like so:
-  ```
-  bootc switch --enforce-container-sigpolicy ghcr.io/tameid/star_os:latest
-  ```
-- Reboot again to complete the installation
-  ```
-  systemctl reboot
-  ```
-
-The `latest` tag will automatically point to the latest build. That build will still always use the Fedora version specified in `recipe.yml`, so you won't get accidentally updated to the next major version.
-
-## ISO
-
-If build on Fedora Atomic, you can generate an offline ISO with the instructions available [here](https://blue-build.org/how-to/generate-iso/#_top). These ISOs cannot unfortunately be distributed on GitHub for free due to large sizes, so for public projects something else has to be used for hosting.
-
-## Verification
-
-These images are signed with [Sigstore](https://www.sigstore.dev/)'s [cosign](https://github.com/sigstore/cosign). You can verify the signature by downloading the `cosign.pub` file from this repo and running the following command:
-
-```bash
-cosign verify --key cosign.pub ghcr.io/tameid/star_os
-```
+- CI builds test branches and pull requests without publishing; only a
+  successful default-branch build can publish the image.
+- The build checks that Homebrew is absent, verifies the boot kernel signature
+  against the bundled BlueBuild certificate, and checks the NVIDIA modules'
+  signer and kernel ABI. This does not substitute for a Secure Boot hardware
+  test or prove that a given graphics card is supported.
+- The 580-series image is the default here; confirm the GPU supports it before
+  switching. With Secure Boot enabled, follow
+  [BlueBuild's key enrollment instructions](https://github.com/blue-build/base-images#migration-from-ublue-base-images).
+  This is separate from verifying the published OCI image with Cosign and
+  this repository's `cosign.pub`.
+- On a test machine, verify that Secure Boot is enabled, Plasma starts, the
+  NVIDIA modules load and `nvidia-smi` shows the expected GPU. Keep a working
+  deployment available for rollback. Existing Homebrew files and apps under
+  your home directory are not deleted by the image.
